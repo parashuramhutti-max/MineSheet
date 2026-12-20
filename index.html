@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineSheet</title>
+<style>
+body{font-family:Arial;margin:0;background:#f1f4f8;color:#222}
+header{background:#173b32;color:white;padding:20px;font-size:25px;font-weight:bold}
+main{padding:15px}
+.card{background:white;padding:18px;margin:12px 0;border-radius:12px;box-shadow:0 2px 6px #ddd}
+button{background:#176b50;color:white;border:0;padding:13px;border-radius:8px;margin:5px;font-size:15px}
+input,select{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #bbb;border-radius:7px}
+h2{color:#176b50}
+</style>
+</head>
+<body>
+<header>MineSheet</header>
+<main>
+<div class="card">
+<h2>Mining Reports</h2>
+<p>Daily and Monthly Report Dashboard</p>
+<input type="date" id="date">
+</div>
+
+<div class="card">
+<h2>Hoisting</h2>
+<input id="hoist" type="number" placeholder="Quantity">
+<button onclick="save('Hoisting','hoist')">Save Hoisting</button>
+</div>
+
+<div class="card">
+<h2>Tramming</h2>
+<input id="tram" type="number" placeholder="Quantity">
+<button onclick="save('Tramming','tram')">Save Tramming</button>
+</div>
+
+<div class="card">
+<h2>Blasting</h2>
+<select id="type">
+<option>Jack Hammer</option>
+<option>57 mm holes</option>
+<option>125 mm holes</option>
+</select>
+<input id="blast" type="number" placeholder="Number of holes">
+<button onclick="save('Blasting','blast')">Save Blasting</button>
+</div>
+
+<div class="card">
+<h2>Daily Report</h2>
+<div id="daily">No reports saved yet.</div>
+</div>
+
+<div class="card">
+<h2>Monthly Report</h2>
+<input type="month" id="month">
+<button onclick="monthly()">View Monthly Report</button>
+<div id="monthly"></div>
+</div>
+</main>
+
+<script>
+let reports=JSON.parse(localStorage.getItem("minesheet")||"[]");
+document.getElementById("date").valueAsDate=new Date();
+
+function save(section,id){
+let value=document.getElementById(id).value;
+if(!value){alert("Enter quantity first");return}
+reports.push({
+date:document.getElementById("date").value,
+section:section,
+type:section==="Blasting"?document.getElementById("type").value:"",
+quantity:Number(value)
+});
+localStorage.setItem("minesheet",JSON.stringify(reports));
+document.getElementById(id).value="";
+showDaily();
+alert("Report saved");
+}
+function showDaily(){
+let d=document.getElementById("date").value;
+let list=reports.filter(r=>r.date===d);
+document.getElementById("daily").innerHTML=list.length?
+list.map(r=>r.section+" - "+r.type+" : "+r.quantity).join("<br>"):
+"No reports saved for this date.";
+}
+function monthly(){
+let m=document.getElementById("month").value;
+let list=reports.filter(r=>r.date.startsWith(m));
+document.getElementById("monthly").innerHTML=list.length?
+list.map(r=>r.date+" | "+r.section+" "+r.type+" : "+r.quantity).join("<br>"):
+"No reports for this month.";
+}
+document.getElementById("date").addEventListener("change",showDaily);
+</script>
+</body>
+</html>

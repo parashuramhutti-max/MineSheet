@@ -1,96 +1,225 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MineSheet</title>
+
 <style>
-body{font-family:Arial;margin:0;background:#f1f4f8;color:#222}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f6;color:#222}
 header{background:#173b32;color:white;padding:20px;font-size:25px;font-weight:bold}
-main{padding:15px}
-.card{background:white;padding:18px;margin:12px 0;border-radius:12px;box-shadow:0 2px 6px #ddd}
-button{background:#176b50;color:white;border:0;padding:13px;border-radius:8px;margin:5px;font-size:15px}
-input,select{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #bbb;border-radius:7px}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 7px #ddd}
 h2{color:#176b50}
+button{background:#176b50;color:white;border:0;padding:13px 18px;border-radius:8px;font-size:15px;margin:5px 0}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
+.hidden{display:none}
+.small{font-size:13px;color:#666;overflow-wrap:anywhere}
 </style>
 </head>
+
 <body>
 <header>MineSheet</header>
+
 <main>
+<div class="card" id="login">
+<h2>Welcome to MineSheet</h2>
+<p>Mining Daily & Monthly Reports</p>
+<button onclick="googleLogin()">Sign in with Google</button>
+<p id="message" class="small"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
 <div class="card">
-<h2>Mining Reports</h2>
-<p>Daily and Monthly Report Dashboard</p>
-<input type="date" id="date">
+<h2>Welcome</h2>
+<p id="userName"></p>
+<p id="userRole" class="small"></p>
+<button onclick="logout()">Sign Out</button>
 </div>
 
 <div class="card">
-<h2>Hoisting</h2>
-<input id="hoist" type="number" placeholder="Quantity">
-<button onclick="save('Hoisting','hoist')">Save Hoisting</button>
-</div>
+<h2>Daily Mining Report</h2>
+<label>Date</label>
+<input type="date" id="reportDate">
 
-<div class="card">
-<h2>Tramming</h2>
-<input id="tram" type="number" placeholder="Quantity">
-<button onclick="save('Tramming','tram')">Save Tramming</button>
-</div>
+<label>Section</label>
+<select id="section">
+<option>Hoisting</option>
+<option>Tramming</option>
+<option>Blasting</option>
+</select>
 
-<div class="card">
-<h2>Blasting</h2>
-<select id="type">
+<label>Blasting Type</label>
+<select id="blastType">
 <option>Jack Hammer</option>
 <option>57 mm holes</option>
 <option>125 mm holes</option>
 </select>
-<input id="blast" type="number" placeholder="Number of holes">
-<button onclick="save('Blasting','blast')">Save Blasting</button>
+
+<label>Quantity</label>
+<input type="number" id="quantity" min="0" placeholder="Enter quantity">
+
+<button onclick="saveReport()">Save Report</button>
+<p id="saveMessage" class="small"></p>
 </div>
 
 <div class="card">
-<h2>Daily Report</h2>
-<div id="daily">No reports saved yet.</div>
+<h2>Monthly Reports</h2>
+<input type="month" id="reportMonth">
+<button onclick="viewMonthly()">View Monthly Report</button>
+<div id="monthlyResult"></div>
 </div>
 
-<div class="card">
-<h2>Monthly Report</h2>
-<input type="month" id="month">
-<button onclick="monthly()">View Monthly Report</button>
-<div id="monthly"></div>
 </div>
 </main>
 
-<script>
-let reports=JSON.parse(localStorage.getItem("minesheet")||"[]");
-document.getElementById("date").valueAsDate=new Date();
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
-function save(section,id){
-let value=document.getElementById(id).value;
-if(!value){alert("Enter quantity first");return}
-reports.push({
-date:document.getElementById("date").value,
-section:section,
-type:section==="Blasting"?document.getElementById("type").value:"",
-quantity:Number(value)
+import {
+getAuth,
+GoogleAuthProvider,
+signInWithRedirect,
+getRedirectResult,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+collection,
+addDoc,
+query,
+where,
+getDocs
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB1nBxMXMVFy18_LWytMeHAhSmCP6QeODs",
+  authDomain: "minesheet-9da64.firebaseapp.com",
+  projectId: "minesheet-9da64",
+  storageBucket: "minesheet-9da64.firebasestorage.app",
+  messagingSenderId: "506334329270",
+  appId: "1:506334329270:web:2445997f7f10ef4f64a917"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+window.googleLogin = async function(){
+  try {
+    await signInWithRedirect(auth, provider);
+  } catch(error) {
+    document.getElementById("message").textContent = error.message;
+  }
+};
+
+window.logout = async function(){
+  await signOut(auth);
+};
+
+getRedirectResult(auth).catch(error=>{
+  document.getElementById("message").textContent=error.message;
 });
-localStorage.setItem("minesheet",JSON.stringify(reports));
-document.getElementById(id).value="";
-showDaily();
-alert("Report saved");
-}
-function showDaily(){
-let d=document.getElementById("date").value;
-let list=reports.filter(r=>r.date===d);
-document.getElementById("daily").innerHTML=list.length?
-list.map(r=>r.section+" - "+r.type+" : "+r.quantity).join("<br>"):
-"No reports saved for this date.";
-}
-function monthly(){
-let m=document.getElementById("month").value;
-let list=reports.filter(r=>r.date.startsWith(m));
-document.getElementById("monthly").innerHTML=list.length?
-list.map(r=>r.date+" | "+r.section+" "+r.type+" : "+r.quantity).join("<br>"):
-"No reports for this month.";
-}
-document.getElementById("date").addEventListener("change",showDaily);
+
+onAuthStateChanged(auth, async user=>{
+  if(user){
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("userName").textContent=user.displayName || user.email;
+    document.getElementById("reportDate").value=new Date().toISOString().slice(0,10);
+
+    const profile=await getDoc(doc(db,"users",user.uid));
+
+    document.getElementById("userRole").textContent=
+      profile.exists() ? "Role: "+profile.data().role : "Account registered. Admin approval is pending.";
+  } else {
+    document.getElementById("login").classList.remove("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+  }
+});
+
+window.saveReport=async function(){
+  const user=auth.currentUser;
+  if(!user)return;
+
+  const section=document.getElementById("section").value;
+  const quantity=Number(document.getElementById("quantity").value);
+  const date=document.getElementById("reportDate").value;
+
+  if(!date || !quantity || quantity<0){
+    document.getElementById("saveMessage").textContent="Enter a valid date and quantity.";
+    return;
+  }
+
+  const profile=await getDoc(doc(db,"users",user.uid));
+
+  if(!profile.exists() || !["admin","manager","staff"].includes(profile.data().role)){
+    document.getElementById("saveMessage").textContent="Your account needs admin approval before entering reports.";
+    return;
+  }
+
+  try{
+    await addDoc(collection(db,"dailyReports"),{
+      date,
+      section,
+      blastType:section==="Blasting"?document.getElementById("blastType").value:"",
+      quantity,
+      createdBy:user.uid,
+      createdAt:new Date()
+    });
+
+    document.getElementById("saveMessage").textContent="Report saved successfully.";
+    document.getElementById("quantity").value="";
+  }catch(error){
+    document.getElementById("saveMessage").textContent="Unable to save: "+error.message;
+  }
+};
+
+window.viewMonthly=async function(){
+  const user=auth.currentUser;
+  if(!user)return;
+
+  const profile=await getDoc(doc(db,"users",user.uid));
+  if(!profile.exists() || !["admin","manager","staff"].includes(profile.data().role)){
+    document.getElementById("monthlyResult").textContent="Admin approval is pending.";
+    return;
+  }
+
+  const month=document.getElementById("reportMonth").value;
+  if(!month)return;
+
+  try{
+    const q=query(
+      collection(db,"dailyReports"),
+      where("date",">=",month+"-01"),
+      where("date","<=",month+"-31")
+    );
+
+    const result=await getDocs(q);
+    let totals={Hoisting:0,Tramming:0,Blasting:0};
+
+    result.forEach(item=>{
+      const r=item.data();
+      totals[r.section]=(totals[r.section]||0)+r.quantity;
+    });
+
+    document.getElementById("monthlyResult").innerHTML=
+      "<p>Hoisting: "+totals.Hoisting+"</p>"+
+      "<p>Tramming: "+totals.Tramming+"</p>"+
+      "<p>Blasting: "+totals.Blasting+"</p>"+
+      "<p>Total: "+Object.values(totals).reduce((a,b)=>a+b,0)+"</p>";
+  }catch(error){
+    document.getElementById("monthlyResult").textContent=error.message;
+  }
+};
 </script>
 </body>
 </html>

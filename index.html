@@ -8,21 +8,33 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f4f6;color:#222}
-header{background:#173b32;color:white;padding:20px;font-size:25px;font-weight:bold}
-main{padding:16px;max-width:650px;margin:auto}
-.card{background:white;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 7px #ddd}
+header{background:#173b32;color:white;padding:18px;font-size:25px;font-weight:bold}
+main{padding:12px;max-width:1100px;margin:auto}
+.card{background:white;padding:16px;margin:14px 0;border-radius:12px;box-shadow:0 2px 7px #ddd}
 h2{color:#176b50}
-button{background:#176b50;color:white;border:0;padding:13px 18px;border-radius:8px;font-size:15px;margin:5px 0}
-input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
+h3{color:#176b50;margin-top:22px}
+button{background:#176b50;color:white;border:0;padding:12px 16px;border-radius:7px;font-size:15px;margin:5px 3px}
+input,select{padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:6px;font-size:15px;max-width:100%}
+label{display:block;margin-top:10px}
 .hidden{display:none}
 .small{font-size:13px;color:#666;overflow-wrap:anywhere}
+.tabs{display:flex;flex-wrap:wrap;gap:5px}
+.tabs button{flex:1}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;min-width:750px;width:100%}
+th,td{border:1px solid #aaa;padding:7px;text-align:center}
+th{background:#e8f0ed}
+td input{width:110px;margin:0}
+td input.wide{width:180px}
+.result{padding:10px;background:#f1f4f6;border-radius:7px;margin-top:10px}
+.danger{background:#a73535}
 </style>
 </head>
 
 <body>
 <header>MineSheet</header>
-
 <main>
+
 <div class="card" id="login">
 <h2>Welcome to MineSheet</h2>
 <p>Mining Daily & Monthly Reports</p>
@@ -40,33 +52,125 @@ input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-r
 </div>
 
 <div class="card">
-<h2>Daily Mining Report</h2>
-<label>Date</label>
+<h2>Report Entry</h2>
+<label>Report Date</label>
 <input type="date" id="reportDate">
 
-<label>Section</label>
-<select id="section">
-<option>Hoisting</option>
-<option>Tramming</option>
-<option>Blasting</option>
-</select>
-
-<label>Blasting Type</label>
-<select id="blastType">
-<option>Jack Hammer</option>
-<option>57 mm holes</option>
-<option>125 mm holes</option>
-</select>
-
-<label>Quantity</label>
-<input type="number" id="quantity" min="0" placeholder="Enter quantity">
-
-<button onclick="saveReport()">Save Report</button>
-<p id="saveMessage" class="small"></p>
+<div class="tabs">
+<button onclick="showSection('Tramming')">Tramming</button>
+<button onclick="showSection('Blasting')">Blasting</button>
+<button onclick="showSection('Hoisting')">Hoisting</button>
+</div>
 </div>
 
+<!-- TRAMMING -->
+<div class="card sectionForm" id="Tramming">
+<h2>Daily Underground Tramming Report</h2>
+<label>Section</label>
+<input id="tramSection" placeholder="Enter section">
+
+<div class="tablewrap">
+<table id="tramTable">
+<thead>
+<tr>
+<th>Tramming Points</th>
+<th>Actual Tonnes</th>
+<th>Actual Grade</th>
+<th>Effective Tonnes</th>
+<th>Effective Grade</th>
+<th>Remarks</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<button onclick="addRow('tramTable',['wide','number','text','number','text','wide'])">+ Add Tramming Point</button>
+<button onclick="saveTramming()">Save Tramming Report</button>
+<p id="tramMessage" class="small"></p>
+</div>
+
+<!-- BLASTING -->
+<div class="card sectionForm hidden" id="Blasting">
+<h2>Daily Blasting Report</h2>
+<label>Section</label>
+<input id="blastSection" placeholder="Enter section">
+
+<div class="tablewrap">
+<table id="blastTable">
+<thead>
+<tr>
+<th>Machine Point</th>
+<th>7:00 AM</th>
+<th>3:00 PM</th>
+<th>11:00 PM</th>
+<th>Total</th>
+<th>Remarks</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<button onclick="addRow('blastTable',['wide','number','number','number','number','wide'])">+ Add Machine Point</button>
+<button onclick="saveBlasting()">Save Blasting Report</button>
+<p id="blastMessage" class="small"></p>
+</div>
+
+<!-- HOISTING -->
+<div class="card sectionForm hidden" id="Hoisting">
+<h2>Central Shaft Summary Sheet</h2>
+
+<h3>Level-wise Summary</h3>
+<div class="tablewrap">
+<table id="levelTable">
+<thead>
+<tr>
+<th>Level</th>
+<th>Ore Tramming</th>
+<th>Ore Hoisting</th>
+<th>B/R Tramming</th>
+<th>B/R Hoisting</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<button onclick="addRow('levelTable',['wide','number','number','number','number'])">+ Add Level</button>
+
+<h3>Shaft-wise Hoisting Summary</h3>
+<div class="tablewrap">
+<table id="shaftTable">
+<thead>
+<tr>
+<th>Shaft</th>
+<th>Ore Skips</th>
+<th>Ore Tonnes</th>
+<th>B/R Skips</th>
+<th>B/R Tonnes</th>
+<th>Tramming Bandies</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<button onclick="addRow('shaftTable',['wide','number','number','number','number','number'])">+ Add Shaft</button>
+
+<button onclick="saveHoisting()">Save Hoisting Report</button>
+<p id="hoistMessage" class="small"></p>
+</div>
+
+<!-- DAILY REPORT -->
+<div class="card">
+<h2>Daily Reports</h2>
+<label>Select Date</label>
+<input type="date" id="dailyDate">
+<button onclick="viewDaily()">View Daily Report</button>
+<div id="dailyResult"></div>
+</div>
+
+<!-- MONTHLY REPORT -->
 <div class="card">
 <h2>Monthly Reports</h2>
+<label>Select Month</label>
 <input type="month" id="reportMonth">
 <button onclick="viewMonthly()">View Monthly Report</button>
 <div id="monthlyResult"></div>
@@ -80,146 +184,258 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
 import {
-getAuth,
-GoogleAuthProvider,
-signInWithRedirect,
-getRedirectResult,
-onAuthStateChanged,
-signOut
+getAuth,GoogleAuthProvider,signInWithRedirect,
+getRedirectResult,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 import {
-getFirestore,
-doc,
-getDoc,
-collection,
-addDoc,
-query,
-where,
-getDocs
+getFirestore,doc,getDoc,setDoc,collection,
+query,where,getDocs
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyB1nBxMXMVFy18_LWytMeHAhSmCP6QeODs",
-  authDomain: "minesheet-9da64.firebaseapp.com",
-  projectId: "minesheet-9da64",
-  storageBucket: "minesheet-9da64.firebasestorage.app",
-  messagingSenderId: "506334329270",
-  appId: "1:506334329270:web:2445997f7f10ef4f64a917"
+const firebaseConfig={
+apiKey:"AIzaSyB1nBxMXMVFy18_LWytMeHAhSmCP6QeODs",
+authDomain:"minesheet-9da64.firebaseapp.com",
+projectId:"minesheet-9da64",
+storageBucket:"minesheet-9da64.firebasestorage.app",
+messagingSenderId:"506334329270",
+appId:"1:506334329270:web:2445997f7f10ef4f64a917"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const provider=new GoogleAuthProvider();
 
-window.googleLogin = async function(){
-  try {
-    await signInWithRedirect(auth, provider);
-  } catch(error) {
-    document.getElementById("message").textContent = error.message;
-  }
+const today=new Date();
+const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000)
+.toISOString().slice(0,10);
+
+document.getElementById("reportDate").value=localDate;
+document.getElementById("dailyDate").value=localDate;
+
+window.googleLogin=async()=>{
+try{await signInWithRedirect(auth,provider)}
+catch(e){document.getElementById("message").textContent=e.message}
 };
 
-window.logout = async function(){
-  await signOut(auth);
-};
+window.logout=()=>signOut(auth);
 
-getRedirectResult(auth).catch(error=>{
-  document.getElementById("message").textContent=error.message;
+getRedirectResult(auth).catch(e=>{
+document.getElementById("message").textContent=e.message;
 });
 
-onAuthStateChanged(auth, async user=>{
-  if(user){
-    document.getElementById("login").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
-    document.getElementById("userName").textContent=user.displayName || user.email;
-    document.getElementById("reportDate").value=new Date().toISOString().slice(0,10);
+let currentProfile=null;
 
-    const profile=await getDoc(doc(db,"users",user.uid));
+onAuthStateChanged(auth,async user=>{
+if(!user){
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+return;
+}
 
-    document.getElementById("userRole").textContent=
-      profile.exists() ? "Role: "+profile.data().role : "Account registered. Admin approval is pending.";
-  } else {
-    document.getElementById("login").classList.remove("hidden");
-    document.getElementById("dashboard").classList.add("hidden");
-  }
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("userName").textContent=user.displayName||user.email;
+
+try{
+const p=await getDoc(doc(db,"users",user.uid));
+currentProfile=p.exists()?p.data():null;
+document.getElementById("userRole").textContent=
+currentProfile?"Role: "+currentProfile.role:
+"Admin approval is pending.";
+}catch(e){
+document.getElementById("userRole").textContent=e.message;
+}
 });
 
-window.saveReport=async function(){
-  const user=auth.currentUser;
-  if(!user)return;
+function allowed(){
+return currentProfile&&["admin","manager","staff"].includes(currentProfile.role);
+}
 
-  const section=document.getElementById("section").value;
-  const quantity=Number(document.getElementById("quantity").value);
-  const date=document.getElementById("reportDate").value;
-
-  if(!date || !quantity || quantity<0){
-    document.getElementById("saveMessage").textContent="Enter a valid date and quantity.";
-    return;
-  }
-
-  const profile=await getDoc(doc(db,"users",user.uid));
-
-  if(!profile.exists() || !["admin","manager","staff"].includes(profile.data().role)){
-    document.getElementById("saveMessage").textContent="Your account needs admin approval before entering reports.";
-    return;
-  }
-
-  try{
-    await addDoc(collection(db,"dailyReports"),{
-      date,
-      section,
-      blastType:section==="Blasting"?document.getElementById("blastType").value:"",
-      quantity,
-      createdBy:user.uid,
-      createdAt:new Date()
-    });
-
-    document.getElementById("saveMessage").textContent="Report saved successfully.";
-    document.getElementById("quantity").value="";
-  }catch(error){
-    document.getElementById("saveMessage").textContent="Unable to save: "+error.message;
-  }
+window.showSection=(name)=>{
+document.querySelectorAll(".sectionForm").forEach(x=>x.classList.add("hidden"));
+document.getElementById(name).classList.remove("hidden");
 };
 
-window.viewMonthly=async function(){
-  const user=auth.currentUser;
-  if(!user)return;
+window.addRow=(tableId,types)=>{
+const body=document.querySelector("#"+tableId+" tbody");
+const row=body.insertRow();
+types.forEach((type)=>{
+const cell=row.insertCell();
+const input=document.createElement("input");
+input.type=type==="number"?"number":"text";
+input.className=type;
+if(type==="number")input.min="0";
+cell.appendChild(input);
+});
+}
 
-  const profile=await getDoc(doc(db,"users",user.uid));
-  if(!profile.exists() || !["admin","manager","staff"].includes(profile.data().role)){
-    document.getElementById("monthlyResult").textContent="Admin approval is pending.";
-    return;
-  }
+function readTable(id){
+return [...document.querySelectorAll("#"+id+" tbody tr")].map(row=>
+[...row.querySelectorAll("input")].map(input=>
+input.type==="number"?(input.value===""?0:Number(input.value)):input.value.trim()
+)
+).filter(row=>row.some(v=>v!==""&&v!==0));
+}
 
-  const month=document.getElementById("reportMonth").value;
-  if(!month)return;
+function dateValue(){
+return document.getElementById("reportDate").value;
+}
 
-  try{
-    const q=query(
-      collection(db,"dailyReports"),
-      where("date",">=",month+"-01"),
-      where("date","<=",month+"-31")
-    );
+async function save(section,data,messageId){
+const user=auth.currentUser;
+const message=document.getElementById(messageId);
 
-    const result=await getDocs(q);
-    let totals={Hoisting:0,Tramming:0,Blasting:0};
+if(!user){message.textContent="Please sign in first.";return;}
+if(!allowed()){message.textContent="Admin approval is pending.";return;}
+if(!dateValue()){message.textContent="Select a report date.";return;}
 
-    result.forEach(item=>{
-      const r=item.data();
-      totals[r.section]=(totals[r.section]||0)+r.quantity;
-    });
+try{
+const id=dateValue()+"_"+section.toLowerCase();
+await setDoc(doc(db,"dailyReports",id),{
+date:dateValue(),
+section,
+data,
+createdBy:user.uid,
+updatedAt:new Date()
+});
+message.textContent=section+" report saved successfully.";
+}catch(e){
+message.textContent="Unable to save: "+e.message;
+}
+}
 
-    document.getElementById("monthlyResult").innerHTML=
-      "<p>Hoisting: "+totals.Hoisting+"</p>"+
-      "<p>Tramming: "+totals.Tramming+"</p>"+
-      "<p>Blasting: "+totals.Blasting+"</p>"+
-      "<p>Total: "+Object.values(totals).reduce((a,b)=>a+b,0)+"</p>";
-  }catch(error){
-    document.getElementById("monthlyResult").textContent=error.message;
-  }
+window.saveTramming=()=>{
+const rows=readTable("tramTable");
+if(!rows.length){document.getElementById("tramMessage").textContent="Enter at least one tramming point.";return;}
+save("Tramming",{
+section:document.getElementById("tramSection").value,
+rows
+},"tramMessage");
 };
+
+window.saveBlasting=()=>{
+const rows=readTable("blastTable");
+if(!rows.length){document.getElementById("blastMessage").textContent="Enter at least one machine point.";return;}
+save("Blasting",{
+section:document.getElementById("blastSection").value,
+rows
+},"blastMessage");
+};
+
+window.saveHoisting=()=>{
+const levels=readTable("levelTable");
+const shafts=readTable("shaftTable");
+if(!levels.length&&!shafts.length){
+document.getElementById("hoistMessage").textContent="Enter level-wise or shaft-wise details.";
+return;
+}
+save("Hoisting",{levels,shafts},"hoistMessage");
+};
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function showRows(title,rows,headers){
+let html="<h3>"+title+"</h3><div class='tablewrap'><table><thead><tr>";
+headers.forEach(h=>html+="<th>"+h+"</th>");
+html+="</tr></thead><tbody>";
+rows.forEach(row=>{
+html+="<tr>";
+row.forEach(v=>html+="<td>"+escapeHTML(v)+"</td>");
+html+="</tr>";
+});
+return html+"</tbody></table></div>";
+}
+
+window.viewDaily=async()=>{
+const user=auth.currentUser;
+const result=document.getElementById("dailyResult");
+if(!user||!allowed()){result.textContent="Admin approval is pending.";return;}
+
+const date=document.getElementById("dailyDate").value;
+if(!date){result.textContent="Select a date.";return;}
+
+try{
+const q=query(collection(db,"dailyReports"),where("date","==",date));
+const snap=await getDocs(q);
+if(snap.empty){result.textContent="No reports found for this date.";return;}
+
+let html="";
+snap.forEach(item=>{
+const r=item.data();
+html+="<div class='result'><h2>"+escapeHTML(r.section)+"</h2>";
+if(r.section==="Tramming"){
+html+="<p>Section: "+escapeHTML(r.data.section)+"</p>";
+html+=showRows("Tramming Points",r.data.rows,
+["Point","Actual Tonnes","Actual Grade","Effective Tonnes","Effective Grade","Remarks"]);
+}
+if(r.section==="Blasting"){
+html+="<p>Section: "+escapeHTML(r.data.section)+"</p>";
+html+=showRows("Machine Points",r.data.rows,
+["Machine Point","7 AM","3 PM","11 PM","Total","Remarks"]);
+}
+if(r.section==="Hoisting"){
+html+=showRows("Level-wise Summary",r.data.levels||[],
+["Level","Ore Tramming","Ore Hoisting","B/R Tramming","B/R Hoisting"]);
+html+=showRows("Shaft-wise Summary",r.data.shafts||[],
+["Shaft","Ore Skips","Ore Tonnes","B/R Skips","B/R Tonnes","Bandies"]);
+}
+html+="</div>";
+});
+result.innerHTML=html;
+}catch(e){result.textContent="Unable to load: "+e.message;}
+};
+
+window.viewMonthly=async()=>{
+const user=auth.currentUser;
+const result=document.getElementById("monthlyResult");
+if(!user||!allowed()){result.textContent="Admin approval is pending.";return;}
+
+const month=document.getElementById("reportMonth").value;
+if(!month){result.textContent="Select a month.";return;}
+
+const [year,m]=month.split("-").map(Number);
+const start=month+"-01";
+const next=new Date(year,m,1);
+const end=next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-01";
+
+try{
+const q=query(collection(db,"dailyReports"),
+where("date",">=",start),where("date","<",end));
+const snap=await getDocs(q);
+
+let counts={Tramming:0,Blasting:0,Hoisting:0};
+let html="<h3>Daily Records</h3>";
+
+if(snap.empty){result.textContent="No reports found for this month.";return;}
+
+snap.forEach(item=>{
+const r=item.data();
+counts[r.section]=(counts[r.section]||0)+1;
+html+="<p>"+escapeHTML(r.date)+" — "+escapeHTML(r.section)+"</p>";
+});
+
+html+="<div class='result'><h3>Monthly Report Summary</h3>";
+html+="<p>Tramming reports: "+counts.Tramming+"</p>";
+html+="<p>Blasting reports: "+counts.Blasting+"</p>";
+html+="<p>Hoisting reports: "+counts.Hoisting+"</p>";
+html+="<p>Total reports: "+snap.size+"</p></div>";
+result.innerHTML=html;
+}catch(e){result.textContent="Unable to load: "+e.message;}
+};
+
+// Initial blank rows
+for(let i=0;i<3;i++){
+addRow("tramTable",["wide","number","text","number","text","wide"]);
+addRow("blastTable",["wide","number","number","number","number","wide"]);
+addRow("levelTable",["wide","number","number","number","number"]);
+addRow("shaftTable",["wide","number","number","number","number","number"]);
+}
 </script>
 </body>
 </html>
